@@ -56,9 +56,19 @@ The [notice collector](../scripts/notices.sh) reuses the pinned AnTT lockfile fo
 
 ## First run · 首次运行示例
 
-With a local archive and the official Bazel 9.3.1 binary already available, a cold Bazel run completed 59 actions in 1,921 seconds. It fetched dependencies and checked the example and its libraries. A separate bootstrap and test suite ran concurrently. This timing excludes the compiler and Bazel downloads.
+We measured two runs on the same host with separate, empty Bazel caches. Both fetched dependencies and checked proofs locally. A bootstrap and the upstream tests were running at the same time. Differences in network throughput and host load make these timings unsuitable for comparing download methods.
 
-提前放好编译器压缩包和 Bazel 9.3.1 后，从空的 Bazel 缓存开始下载依赖并检查证明，59 项操作约用 32 分钟。当时另有源码复建和上游测试在跑。实际耗时会随网络和可用资源变化。
+同一台工作站，两次分别使用空的 Bazel 缓存。同期还有源码复建和上游测试，网络和可用资源会变。下表区分脚本总用时和 Bazel 自报时间。
+
+| Starting point · 起点 | Bazel | Total · 总用时 |
+| --- | ---: | ---: |
+| Local archive and Bazel already available · 预置压缩包与 Bazel | 1,921 s | Not measured · 未计时 |
+| Fresh `./demo.sh` including compiler and Bazel downloads · 全新目录联网下载 | 624 s | 11 min 52 s |
+| Same command again in the second directory · 第二个目录立即重跑 | 19 s | 22 s |
+
+Both cold runs completed 59 actions. The two builds of Hello matched byte for byte, as did the two builds of the original [contract example](hoare.md). With the second cache, all three builds in `./tests/contract.sh` took 79 seconds together, including the expected proof failure.
+
+两次冷启动均完成 59 项操作。分别比较两套环境生成的 Hello 和原版契约示例，两个程序各自逐字节一致。复用第二套缓存，三次契约实验共用 79 秒，含一次预期的证明失败。
 
 ## Kernel comparison
 

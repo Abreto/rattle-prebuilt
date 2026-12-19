@@ -27,7 +27,7 @@ Hello, Rattle!
 41 + 1 = 42
 ```
 
-[demo.sh](demo.sh) 会校验编译器和 Bazel 9.3.1 的 SHA-256，取回指定版本的上游源码，然后运行 `//learn/hello`。首次运行会下载依赖并在本机检查标准库证明，实测依赖下载缓存约 1.5 GiB。一次从空缓存开始的 Bazel 构建用了 32 分钟，耗时受网络和机器负载影响。工具和缓存保存在 `rattle-linux/` 和 `toolchain/` 下。已有官方 Bazel 可在首次运行时指定 `RATTLE_BAZEL=/path/to/bazel-9.3.1 ./demo.sh`。
+[demo.sh](demo.sh) 会校验编译器和 Bazel 9.3.1 的 SHA-256，取回指定版本的上游源码，然后运行 `//learn/hello`。首次运行会下载依赖并在本机检查标准库证明，实测依赖下载缓存约 1.5 GiB。在同一台机器上，一次从零下载到输出用了 11 分 52 秒，紧接着重跑只用 22 秒。另一次单是 Bazel 就跑了 32 分钟。[两次实测](docs/build.md#first-run--首次运行示例)的耗时受网络和机器负载影响。工具和缓存保存在 `rattle-linux/` 和 `toolchain/` 下。已有官方 Bazel 可在首次运行时指定 `RATTLE_BAZEL=/path/to/bazel-9.3.1 ./demo.sh`。
 
 修改 [main.rt](examples/hello/src/main.rt) 后，再跑一次 `./demo.sh`。要重现实测文章的两个反例，先保留或恢复原版示例，再运行 `./tests/proof.sh`。它在临时副本中检查返回值错误（254）和调用者违约（255），保留原示例。也可用 `./demo.sh test //tests/programs/cat:cat_test` 跑官方测试。
 

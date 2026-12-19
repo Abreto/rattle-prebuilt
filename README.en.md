@@ -23,7 +23,7 @@ Hello, Rattle!
 41 + 1 = 42
 ```
 
-[demo.sh](demo.sh) checks the SHA-256 of the compiler and Bazel 9.3.1, fetches the pinned upstream commit and runs `//learn/hello`. The first run downloads dependencies and checks the standard library proofs locally. Our Bazel repository cache reached about 1.5 GiB. One cold Bazel run took 32 minutes. Network speed and available CPU time matter. The compiler, checkout and cache live under `rattle-linux/` and `toolchain/`. To use a local copy of the official Bazel binary, start with `RATTLE_BAZEL=/path/to/bazel-9.3.1 ./demo.sh`.
+[demo.sh](demo.sh) checks the SHA-256 of the compiler and Bazel 9.3.1, fetches the pinned upstream commit and runs `//learn/hello`. The first run downloads dependencies and checks the standard library proofs locally. Our Bazel repository cache reached about 1.5 GiB. One fresh run took 11 min 52 s including downloads. The next run took 22 s. On another cold run, Bazel alone took 32 min. [See both measurements](docs/build.md#first-run--首次运行示例). Network speed and available CPU time matter. The compiler, checkout and cache live under `rattle-linux/` and `toolchain/`. To use a local copy of the official Bazel binary, start with `RATTLE_BAZEL=/path/to/bazel-9.3.1 ./demo.sh`.
 
 From an unmodified example, run `./tests/proof.sh` to reproduce both errors below in a temporary copy. To run an upstream test, try `./demo.sh test //tests/programs/cat:cat_test`.
 
