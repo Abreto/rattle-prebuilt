@@ -30,6 +30,28 @@ rattle_check() {
     [[ ${actual%% *} == "$1" ]] || rattle_die "SHA-256 mismatch: $2"
 }
 
+# Only call with a file inside the caller's private staging directory.
+# Retry broken streams from the last byte. A server can refuse HTTP ranges.
+rattle_download() {
+    local url=$1 file=$2 attempt status
+    for attempt in 1 2 3 4; do
+        if curl -qfSL --proto '=https' --retry 2 --connect-timeout 20 \
+            --speed-limit 512 --speed-time 120 --continue-at - --output "$file" "$url"; then
+            return 0
+        else
+            status=$?
+        fi
+        [[ $attempt -lt 4 ]] || return "$status"
+        case $status in
+            18|28|52|55|56|92) ;;                 # dropped transfer
+            33|36) : > "$file" ;;                 # cannot resume
+            *) return "$status" ;;
+        esac
+        printf 'Download interrupted (curl %d). Retrying…\n' "$status" >&2
+        sleep "$attempt"
+    done
+}
+
 rattle_checkout() {
     local dir=$1
     mkdir -- "$dir"

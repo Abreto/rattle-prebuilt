@@ -35,6 +35,7 @@ Hello, Rattle!
 
 - 先用 `uname -sm` 检查系统，再用 `grep -w avx2 /proc/cpuinfo` 检查 CPU。当前包只支持 x86-64 Linux，macOS 和 ARM 不能直接运行。没有合适的机器，也可以在[契约实验](docs/hoare.md)中对照源码和诊断。
 - GitHub 下载慢时，从[发布页](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496)取一个带 `x86_64-linux` 的包，运行 `./install.sh --archive /path/to/file.tar.gz`，再运行 `./demo.sh`。GitHub 自动生成的 Source code 只含本仓库的文件。
+- 同一次安装中，编译器压缩包和 Bazel 下载断线时会尝试续传。退出脚本后临时文件会清理，重跑从头下载未完成的文件。
 - 如果卡在 Bazel 的依赖下载，网络恢复后直接重跑 `./demo.sh` 即可利用现有缓存。编译器压缩包不含标准库证明缓存，首次运行仍需联网。
 - 若校验不符，请从发布页重新下载文件并对照 [SHA256SUMS](SHA256SUMS)。保留现有目录，换一个干净的克隆再试。
 

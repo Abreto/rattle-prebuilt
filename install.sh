@@ -39,9 +39,8 @@ if [[ -n $archive ]]; then
 else
     rattle_require curl
     if command -v zstd >/dev/null; then suffix=zst; else suffix=gz; fi
-    curl -qfSL --proto '=https' --retry 3 --connect-timeout 20 \
-        "https://github.com/Abreto/rattle-prebuilt/releases/download/$tag/$asset.tar.$suffix" \
-        -o "$work/download"
+    rattle_download "https://github.com/Abreto/rattle-prebuilt/releases/download/$tag/$asset.tar.$suffix" \
+        "$work/download"
 fi
 if [[ $suffix == zst ]]; then
     rattle_require zstd

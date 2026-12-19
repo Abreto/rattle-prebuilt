@@ -43,6 +43,7 @@ Think of a Hoare triple `{P} C {Q}`. The caller establishes the precondition P. 
 
 - Check `uname -sm` and `grep -w avx2 /proc/cpuinfo`. This binary runs on x86-64 Linux with AVX2. There is no native macOS or ARM build here.
 - With a slow connection, download one compiler archive from [Releases](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496). Run `./install.sh --archive /path/to/file.tar.gz`, then `./demo.sh`. The automatic source archives contain only this repository.
+- Within one run, interrupted compiler and Bazel downloads retry from the last byte if the server accepts ranges. Temporary partial files are discarded when the script exits.
 - If Bazel loses its connection, rerun `./demo.sh` to reuse completed downloads. First use still needs network access for upstream sources and dependencies.
 - On a hash mismatch, download a fresh copy and compare it against [SHA256SUMS](SHA256SUMS).
 

@@ -19,7 +19,7 @@ if [[ ! -e toolchain ]]; then
         cp -- "$RATTLE_BAZEL" "$stage/work/bazel"
     else
         url="https://releases.bazel.build/$bazel_version/release/bazel-$bazel_version-linux-x86_64"
-        curl -qfSL --proto '=https' --retry 3 --connect-timeout 20 -o "$stage/work/bazel" "$url"
+        rattle_download "$url" "$stage/work/bazel"
     fi
     rattle_check "$bazel_sha256" "$stage/work/bazel"
     chmod 700 "$stage/work/bazel"
