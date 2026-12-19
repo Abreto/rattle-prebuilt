@@ -54,6 +54,12 @@ The [notice collector](../scripts/notices.sh) reuses the pinned AnTT lockfile fo
 
 上游收集许可证时从空锁文件解析依赖，会遇到被撤回的 `serde_core 1.0.229`。这里仅在收集声明时复用 AnTT 的锁文件，保留原版编译器源码。请随编译器保留完整的 `notices/` 目录。
 
+## First run · 首次运行示例
+
+With a local archive and the official Bazel 9.3.1 binary already available, a cold Bazel run completed 59 actions in 1,921 seconds. It fetched dependencies and checked the example and its libraries. A separate bootstrap and test suite ran concurrently. This timing excludes the compiler and Bazel downloads.
+
+提前放好编译器压缩包和 Bazel 9.3.1 后，从空的 Bazel 缓存开始下载依赖并检查证明，59 项操作约用 32 分钟。当时另有源码复建和上游测试在跑。实际耗时会随网络和可用资源变化。
+
 ## Scope · 验证范围
 
 Hello and `//tests/programs/cat:cat_test` passed on this host. The upstream `//tests/alignment:standalone_8_mib_test` intermittently returned exit code 2 on Linux 6.1. Repeated launches of the **same** test program yielded both 0 and 2. The cause is unconfirmed.

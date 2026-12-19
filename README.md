@@ -1,6 +1,6 @@
 # Rattle prebuilt
 
-[English](README.en.md) · [下载 Linux x86-64 编译器](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) · [校验值](SHA256SUMS) · [上游指南](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md)
+[English](README.en.md) · [下载 Linux x86-64 编译器](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) · [校验值](SHA256SUMS) · [构建记录](docs/build.md) · [上游指南](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md)
 
 社区构建，适用于有 AVX2 的 x86-64 Linux。取自 [Anthropic Rattle `3237c1496`](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56)，编译器源码未经修改。每个压缩包包含同一个静态编译器、许可声明和构建信息。保留上游源码和 Bazel 的工作方式，首次构建在自己的机器上检查所需证明。
 
@@ -10,21 +10,34 @@
 
 **实测文章**　[我只传了 41，Rattle 怎么找出了 254？](docs/first-proof.md)
 
-## 安装
+## 快速体验
 
-需要 Bash、Git、curl、GNU tar 和 coreutils。有 zstd 时下载约 33 MiB，只有 gzip 时下载约 44 MiB。安装器先校验压缩包，再核对编译器，不修改系统目录和 shell 配置。
+在支持 AVX2 的 x86-64 Linux 上，准备 Bash、Git、curl、GNU tar、coreutils、gzip 或 zstd，以及 GCC 和 G++。选择不含空格的路径，预留约 16 GiB 内存和 10 GB 磁盘。
 
 ```bash
 git clone https://github.com/Abreto/rattle-prebuilt.git
 cd rattle-prebuilt
-./install.sh
+./demo.sh
 ```
+
+```text
+Hello, Rattle!
+41 + 1 = 42
+```
+
+[demo.sh](demo.sh) 会校验编译器和 Bazel 9.3.1 的 SHA-256，取回指定版本的上游源码，然后运行 `//learn/hello`。首次运行会下载依赖并在本机检查标准库证明，实测依赖下载缓存约 1.5 GiB。一次从空缓存开始的 Bazel 构建用了 32 分钟，耗时受网络和机器负载影响。工具和缓存保存在 `rattle-linux/` 和 `toolchain/` 下。已有官方 Bazel 可在首次运行时指定 `RATTLE_BAZEL=/path/to/bazel-9.3.1 ./demo.sh`。
+
+修改 [main.rt](examples/hello/src/main.rt) 后，再跑一次 `./demo.sh`。要重现实测文章的两个反例，先保留或恢复原版示例，再运行 `./tests/proof.sh`。它在临时副本中检查返回值错误（254）和调用者违约（255），保留原示例。也可用 `./demo.sh test //tests/programs/cat:cat_test` 跑官方测试。
+
+## 只安装编译器
+
+在本仓库根目录运行 `./install.sh`。有 zstd 时下载约 33 MiB，只有 gzip 时下载约 44 MiB。安装器先校验压缩包，再核对编译器，不修改系统目录和 shell 配置。
 
 默认写入新目录 `rattle-linux/`。已有压缩包时可运行 `./install.sh --archive path/to/file.tar.gz NEW_DIRECTORY`。目标目录已存在时会退出。
 
-## 跑一个有证明的程序
+## 手动配置上游源码
 
-需要 GCC、Bazel 9.3.1（或命名为 `bazel` 的 Bazelisk）、网络和约 16 GiB 内存。库与构建缓存另占磁盘。下面在本仓库根目录执行。
+运行过 `./demo.sh` 可跳过本节。要自己管理工作区，先执行 `./install.sh`，再用 Bazel 9.3.1（或命名为 `bazel` 的 Bazelisk）。下面从本仓库根目录开始。
 
 ```bash
 git clone https://github.com/anthropics/rattle.git upstream
@@ -36,7 +49,7 @@ bazel run //learn/hello
 echo hello | bazel run //tests/programs/cat
 ```
 
-首次构建可能要几分钟。[加一示例](examples/hello/src/main.rt) 会输出 `Hello, Rattle!` 和 `41 + 1 = 42`，证明由 [AnTT](examples/hello/proofs/Lib.antt) 检查。第二条命令运行官方示例，看到输出 `hello` 后，还可以用 `bazel test //tests/programs/cat:cat_test` 运行上游测试。
+首次构建也会检查标准库证明。[加一示例](examples/hello/src/main.rt) 会输出 `Hello, Rattle!` 和 `41 + 1 = 42`，证明由 [AnTT](examples/hello/proofs/Lib.antt) 检查。第二条命令运行官方示例，看到输出 `hello` 后，还可以用 `bazel test //tests/programs/cat:cat_test` 运行上游测试。
 
 ## 独立核对
 

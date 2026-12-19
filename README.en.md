@@ -1,6 +1,6 @@
 # Rattle prebuilt
 
-[简体中文](README.md) · [Download](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) · [Checksums](SHA256SUMS) · [Upstream guide](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md)
+[简体中文](README.md) · [Download](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) · [Checksums](SHA256SUMS) · [Build record](docs/build.md) · [Upstream guide](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md)
 
 An unofficial build of [Anthropic's Rattle compiler](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56) for **x86-64 Linux with AVX2**. Skip the hours-long bootstrap and check the proofs for your program and its dependencies locally. Both archives contain the same compiler, build information and license notices.
 
@@ -8,21 +8,34 @@ An unofficial build of [Anthropic's Rattle compiler](https://github.com/anthropi
 
 **Compatibility** · Hello and `cat_test` passed on Debian 12 (Linux 6.1.0-31-amd64). The upstream `//tests/alignment:standalone_8_mib_test` failed intermittently on that host. The [upstream machine model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#the-machine) assumes x86-64-v3 and Linux 6.18 behavior. The cause of the failure is still open.
 
-## Install the compiler
+## Quick start
 
-You need Bash, Git, curl, GNU tar, coreutils and either zstd (33 MiB) or gzip (44 MiB).
+Use a path without spaces on x86-64 Linux with AVX2. You need Bash, Git, curl, GNU tar, coreutils, gzip or zstd, GCC and G++. Allow about 16 GiB of RAM and 10 GB of disk space.
 
 ```bash
 git clone https://github.com/Abreto/rattle-prebuilt.git
 cd rattle-prebuilt
-./install.sh
+./demo.sh
 ```
+
+```text
+Hello, Rattle!
+41 + 1 = 42
+```
+
+[demo.sh](demo.sh) checks the SHA-256 of the compiler and Bazel 9.3.1, fetches the pinned upstream commit and runs `//learn/hello`. The first run downloads dependencies and checks the standard library proofs locally. Our Bazel repository cache reached about 1.5 GiB. One cold Bazel run took 32 minutes. Network speed and available CPU time matter. The compiler, checkout and cache live under `rattle-linux/` and `toolchain/`. To use a local copy of the official Bazel binary, start with `RATTLE_BAZEL=/path/to/bazel-9.3.1 ./demo.sh`.
+
+From an unmodified example, run `./tests/proof.sh` to reproduce both errors below in a temporary copy. To run an upstream test, try `./demo.sh test //tests/programs/cat:cat_test`.
+
+## Install only the compiler
+
+Run `./install.sh` in the cloned repository for a 33 MiB zstd download or a 44 MiB gzip download.
 
 The installer verifies the archive before extracting it, checks the compiler's SHA-256 and writes to a new `rattle-linux/` directory. It does not require sudo or edit your shell profile. For a local archive, run `./install.sh --archive path/to/file.tar.gz NEW_DIRECTORY`.
 
-## Run your first proof
+## Manual setup
 
-The following commands start in this repository. They need GCC, Bazel 9.3.1 (or Bazelisk as `bazel`), network access and about 16 GiB of RAM. Allow several minutes for the first build. Use a fresh checkout.
+Skip this section if you used `./demo.sh`. To manage your own upstream checkout, run `./install.sh` first. Then use Bazel 9.3.1 (or Bazelisk as `bazel`) from the root of this repository.
 
 ```bash
 git clone https://github.com/anthropics/rattle.git upstream
@@ -33,23 +46,18 @@ cd upstream/rattle
 bazel run //learn/hello
 ```
 
-Expected output
-
-```text
-Hello, Rattle!
-41 + 1 = 42
-```
+## Break a proof
 
 Open [main.rt](examples/hello/src/main.rt). The caller must establish `x < 255` for an 8-bit unsigned integer. The function must return exactly `x + 1`. A [one-line AnTT file](examples/hello/proofs/Lib.antt) selects the standard proof tactic.
 
-Try replacing the body of `increment` in `learn/hello/src/main.rt` with these two lines.
+Try replacing the body of `increment` in `examples/hello/src/main.rt` with these two lines. For the manual setup, edit `learn/hello/src/main.rt` in your upstream workspace.
 
 ```rattle
 let next = x + 1;
 if next < 255 { next } else { x }
 ```
 
-Run `bazel build //learn/hello` again. The example call at 41 would still return 42, but the build fails. Rattle shows the counterexample **x = 254**. The function computes 255, then returns 254. Restore the original body and try calling `increment(255)` instead. Now the caller fails its precondition.
+Run `./demo.sh` again (or `bazel build //learn/hello` for the manual setup). The example call at 41 would still return 42, but the build fails. Rattle shows the counterexample **x = 254**. The function computes 255, then returns 254. Restore the original body and try calling `increment(255)` instead. Now the caller fails its precondition.
 
 ## Reproduce the build
 

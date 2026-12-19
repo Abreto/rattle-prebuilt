@@ -110,17 +110,13 @@ Rattle 的编译器本身就是用 Rattle 写的。手里一个编译器都没�
 
 ## 自己试一次
 
-在有 AVX2 的 x86-64 Linux 上，按[中文说明](../README.md)装好编译器并进入 `upstream/rattle`。先运行正确的版本。
+在有 AVX2 的 x86-64 Linux 上，按[中文说明](../README.md)准备好依赖，在仓库根目录运行正确的版本。
 
 ```bash
-bazel run //learn/hello
+./demo.sh
 ```
 
-然后把 `learn/hello/src/main.rt` 里的 `x + 1` 函数体换成开头的两行代码。再执行一次构建，就能看见那个反例。
-
-```bash
-bazel build //learn/hello
-```
+把 [examples/hello/src/main.rt](../examples/hello/src/main.rt) 里单独一行的 `x + 1` 换成开头的两行代码，再跑一次 `./demo.sh`，就能看见那个反例。也可以保留原文件，直接运行 `./tests/proof.sh`，让脚本在临时副本里试这两种错误。
 
 这个实验有个很具体的边界。把打印的前半句从 `41 + 1 =` 改成 `99 + 1 =`，`increment` 的契约依然成立。它约束的是函数返回值，没人要求证明屏幕上的那句话。
 
