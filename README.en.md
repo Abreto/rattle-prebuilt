@@ -6,6 +6,8 @@ An unofficial build of [Anthropic's Rattle compiler](https://github.com/anthropi
 
 > Research preview, independent of Anthropic. The compiler executable itself is unverified. Use trusted inputs only. See the [upstream threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md).
 
+**Compatibility** · Hello and `cat_test` passed on Debian 12 (Linux 6.1.0-31-amd64). The upstream `//tests/alignment:standalone_8_mib_test` failed intermittently on that host. The [upstream machine model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#the-machine) assumes x86-64-v3 and Linux 6.18 behavior. The cause of the failure is still open.
+
 ## Install the compiler
 
 You need Bash, Git, curl, GNU tar, coreutils and either zstd (33 MiB) or gzip (44 MiB).

@@ -6,6 +6,8 @@
 
 **Unofficial research build.** This distribution is independent of Anthropic. The compiler executable itself is unverified. Use it only for experiments with trusted inputs. Read the [upstream threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md).
 
+**兼容性提醒**　在 Debian 12（Linux 6.1.0-31-amd64）上，Hello 和 `cat_test` 通过，但上游 `//tests/alignment:standalone_8_mib_test` 间歇失败。上游的[机器模型](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#the-machine)假设 x86-64-v3 和 Linux 6.18 的行为。此处尚未确认失败原因。
+
 **实测文章**　[我只传了 41，Rattle 怎么找出了 254？](docs/first-proof.md)
 
 ## 安装
