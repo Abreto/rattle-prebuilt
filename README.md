@@ -1,6 +1,6 @@
 # Rattle prebuilt
 
-[下载 Linux x86-64 编译器](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) · [校验值](SHA256SUMS) · [上游指南](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md)
+[English](README.en.md) · [下载 Linux x86-64 编译器](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) · [校验值](SHA256SUMS) · [上游指南](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/GUIDE.md)
 
 社区构建，适用于有 AVX2 的 x86-64 Linux。取自 [Anthropic Rattle `3237c1496`](https://github.com/anthropics/rattle/commit/3237c1496bb7566637d2bacf51c67d8c984d4e56)，编译器源码未经修改。每个压缩包包含同一个静态编译器、许可声明和构建信息。保留上游源码和 Bazel 的工作方式，首次构建在自己的机器上检查所需证明。
 
@@ -26,11 +26,13 @@ cd rattle-prebuilt
 git clone https://github.com/anthropics/rattle.git upstream
 git -C upstream checkout --detach 3237c1496bb7566637d2bacf51c67d8c984d4e56
 cp -R rattle-linux upstream/rattle/build
+cp -R examples upstream/rattle/learn
 cd upstream/rattle
+bazel run //learn/hello
 echo hello | bazel run //tests/programs/cat
 ```
 
-首次构建可能要几分钟。看到输出 `hello` 后，还可以用 `bazel test //tests/programs/cat:cat_test` 运行上游测试。
+首次构建可能要几分钟。[加一示例](examples/hello/src/main.rt) 会输出 `Hello, Rattle!` 和 `41 + 1 = 42`，证明由 [AnTT](examples/hello/proofs/Lib.antt) 检查。第二条命令运行官方示例，看到输出 `hello` 后，还可以用 `bazel test //tests/programs/cat:cat_test` 运行上游测试。
 
 ## 独立核对
 

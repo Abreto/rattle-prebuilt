@@ -1,0 +1,13 @@
+#[total]
+pub fn increment(x: u8) -> u8
+    requires { x < 255 }
+    ensures { result ≡ x + 1 }
+{
+    x + 1
+}
+
+#[unconfined]
+fn main() {
+    println!("Hello, Rattle!");
+    println!("41 + 1 = {}", increment(41));
+}
