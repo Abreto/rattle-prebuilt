@@ -8,6 +8,8 @@ An unofficial build of [Anthropic's Rattle compiler](https://github.com/anthropi
 
 **Compatibility** · On Debian 12 (Linux 6.1.0-31-amd64), [4,091 of 4,092 upstream tests passed](docs/build.md#upstream-tests). The sole failure was `//tests/alignment:standalone_8_mib_test`. We reproduced it intermittently on the same host. The [upstream machine model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#the-machine) assumes x86-64-v3 and Linux 6.18 behavior. The same alignment program passed 100/100 launches in a Linux 6.18 guest. [See the kernel comparison](docs/build.md#kernel-comparison).
 
+All 307 [compiler checks](docs/build.md#compiler-checks--编译器检查) passed in a separate run. The compiler binary itself is still unverified.
+
 **Compression experiment** · [How can 27 bytes and 28 bytes both be right?](docs/zlib.md) Run two upstream Rattle compressors and compare the decoded bytes using Python zlib.
 
 ## Quick start

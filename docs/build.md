@@ -91,6 +91,16 @@ Bazel reported 4,091 passes, one failure and exit code 3 in 12,831 seconds. The 
 
 Bazel 共报告 4,091 项通过、1 项失败，退出码 3，约 3 小时 34 分。唯一失败的是下方对照过的 8 MiB 对齐测试，测试程序退出码为 2。单独运行的编译器证明检查不计入这 4,092 项。
 
+### Compiler checks · 编译器检查
+
+```bash
+bazel test //compiler:proved //compiler:verdicts
+```
+
+In a separate run under the same offline setup, all 307 test targets passed. Bazel executed 304 and reused three local results (`//compiler:lemmas_test`, `//tools/tracer:tracer_verdict_test`, `//tools/tracer/trace:trace_test`). The run took 4,140 seconds and exited with code 0. The checks cover the upstream proof and verdict targets. The compiler executable remains part of the [trusted computing base](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md).
+
+同一断网环境下单独运行上游编译器检查，307 项全部通过。其中 304 项本轮执行，3 项复用上面列出的本地结果。耗时约 69 分钟，退出码为 0。检查对象是这两个上游目标涉及的证明和测试。使用编译器时，仍需信任手里的可执行文件。
+
 ## Kernel comparison
 
 The upstream [`//tests/alignment:standalone_8_mib_test`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/alignment) returned 2 on the build host. It links a stand-alone program with deliberately over-aligned data. We linked that test program once more and launched the **same file** 100 times per environment, passing `8388608` each time. Each row counts process exits for this one program. The guest runs used QEMU 7.2.22 TCG, one virtual CPU, the same initramfs, no network and no disk.
