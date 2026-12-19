@@ -6,6 +6,8 @@
 
 **Unofficial research build.** This distribution is independent of Anthropic. The compiler executable itself is unverified. Use it only for experiments with trusted inputs. Read the [upstream threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md).
 
+**实测文章**　[我只传了 41，Rattle 怎么找出了 254？](docs/first-proof.md)
+
 ## 安装
 
 需要 Bash、Git、curl、GNU tar 和 coreutils。有 zstd 时下载约 33 MiB，只有 gzip 时下载约 44 MiB。安装器先校验压缩包，再核对编译器，不修改系统目录和 shell 配置。
