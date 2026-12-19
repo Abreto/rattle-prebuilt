@@ -8,6 +8,8 @@
 
 **兼容性提醒**　在 Debian 12（Linux 6.1.0-31-amd64）上，Hello 和 `cat_test` 通过，但上游 `//tests/alignment:standalone_8_mib_test` 间歇失败。上游的[机器模型](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#the-machine)假设 x86-64-v3 和 Linux 6.18 的行为。此处尚未确认失败原因。
 
+**霍尔逻辑实验**　[只改后置条件，为什么就证明不了 41 加 1 等于 42？](docs/hoare.md)　运行 `./tests/contract.sh`，可复现三次构建。
+
 **实测文章**　[我只传了 41，Rattle 怎么找出了 254？](docs/first-proof.md)
 
 ## 快速体验
@@ -28,6 +30,13 @@ Hello, Rattle!
 [demo.sh](demo.sh) 会校验编译器和 Bazel 9.3.1 的 SHA-256，取回指定版本的上游源码，然后运行 `//learn/hello`。首次运行会下载依赖并在本机检查标准库证明，实测依赖下载缓存约 1.5 GiB。一次从空缓存开始的 Bazel 构建用了 32 分钟，耗时受网络和机器负载影响。工具和缓存保存在 `rattle-linux/` 和 `toolchain/` 下。已有官方 Bazel 可在首次运行时指定 `RATTLE_BAZEL=/path/to/bazel-9.3.1 ./demo.sh`。
 
 修改 [main.rt](examples/hello/src/main.rt) 后，再跑一次 `./demo.sh`。要重现实测文章的两个反例，先保留或恢复原版示例，再运行 `./tests/proof.sh`。它在临时副本中检查返回值错误（254）和调用者违约（255），保留原示例。也可用 `./demo.sh test //tests/programs/cat:cat_test` 跑官方测试。
+
+## 下载慢或运行失败
+
+- 先用 `uname -sm` 检查系统，再用 `grep -w avx2 /proc/cpuinfo` 检查 CPU。当前包只支持 x86-64 Linux，macOS 和 ARM 不能直接运行。没有合适的机器，也可以在[契约实验](docs/hoare.md)中对照源码和诊断。
+- GitHub 下载慢时，从[发布页](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496)取一个带 `x86_64-linux` 的包，运行 `./install.sh --archive /path/to/file.tar.gz`，再运行 `./demo.sh`。GitHub 自动生成的 Source code 只含本仓库的文件。
+- 如果卡在 Bazel 的依赖下载，网络恢复后直接重跑 `./demo.sh` 即可利用现有缓存。编译器压缩包不含标准库证明缓存，首次运行仍需联网。
+- 若校验不符，请从发布页重新下载文件并对照 [SHA256SUMS](SHA256SUMS)。保留现有目录，换一个干净的克隆再试。
 
 ## 只安装编译器
 

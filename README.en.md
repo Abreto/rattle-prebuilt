@@ -27,6 +27,25 @@ Hello, Rattle!
 
 From an unmodified example, run `./tests/proof.sh` to reproduce both errors below in a temporary copy. To run an upstream test, try `./demo.sh test //tests/programs/cat:cat_test`.
 
+## What a caller can prove
+
+Does `increment(41)` return 42? In [this example](examples/contract/src/main.rt), the body is always `x + 1`. Only the specifications change. Run `./tests/contract.sh` to reproduce all three builds.
+
+| Guarantee of `increment` | Claim in `answer` | Observed result |
+| --- | --- | --- |
+| `result ≡ x + 1` | `result ≡ 42` | Prints `answer = 42` |
+| `x < result` | `result ≡ 42` | Proof fails with the counterexample 43 |
+| `x < result` | `41 < result` | Prints `answer = 42` |
+
+Think of a Hoare triple `{P} C {Q}`. The caller establishes the precondition P. The function body C must establish Q on normal return. When Rattle proves a caller, it uses the callee's contract. The weaker guarantee allows 43, so the second build fails before execution. In all three builds the computation is identical. See the [program logic](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/logic/README.md#big-ideas).
+
+## Download problems
+
+- Check `uname -sm` and `grep -w avx2 /proc/cpuinfo`. This binary runs on x86-64 Linux with AVX2. There is no native macOS or ARM build here.
+- With a slow connection, download one compiler archive from [Releases](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496). Run `./install.sh --archive /path/to/file.tar.gz`, then `./demo.sh`. The automatic source archives contain only this repository.
+- If Bazel loses its connection, rerun `./demo.sh` to reuse completed downloads. First use still needs network access for upstream sources and dependencies.
+- On a hash mismatch, download a fresh copy and compare it against [SHA256SUMS](SHA256SUMS).
+
 ## Install only the compiler
 
 Run `./install.sh` in the cloned repository for a 33 MiB zstd download or a 44 MiB gzip download.
