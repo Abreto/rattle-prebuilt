@@ -67,7 +67,7 @@ echo hello | bazel run //tests/programs/cat
 
 ## 独立核对
 
-在 Debian 12 上从 AnTT 自举约 3 小时 51 分钟。Stage 4 和 5 的 O3 结果逐字节一致，官方 `cat_test` 通过。编译器本身的 SHA-256 为
+首次在 Debian 12 上从 AnTT 自举约 3 小时 51 分钟。Stage 4 和 5 的 O3 结果逐字节一致。[同一台工作站另起目录复建](docs/build.md#second-bootstrap)，补收许可后，编译器、两种压缩包和校验清单均与首发文件逐字节一致。编译器本身的 SHA-256 为
 
 ```text
 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0

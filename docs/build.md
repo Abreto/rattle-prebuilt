@@ -54,6 +54,23 @@ The [notice collector](../scripts/notices.sh) reuses the pinned AnTT lockfile fo
 
 上游收集许可证时从空锁文件解析依赖，会遇到被撤回的 `serde_core 1.0.229`。这里仅在收集声明时复用 AnTT 的锁文件，保留原版编译器源码。请随编译器保留完整的 `notices/` 目录。
 
+### Second bootstrap
+
+On 2026-12-20 a second bootstrap from `3237c1496` on the same workstation produced the same compiler. It used a new checkout and separate Rust and Cargo directories. Five Rust toolchain downloads were preseeded. Cargo fetched its dependencies again. No compiled AnTT or Rattle artifacts were reused. The compiler took about 5 h 23 min to bootstrap while the workstation also ran the tests below.
+
+This run started with an earlier version of the script. After the compiler comparisons passed, the original upstream notice collector exited with code 1 on the yanked crate described above. We ran [the current notice collector](../scripts/notices.sh) separately on the unchanged checkout, then [packaged](../scripts/package.sh) the results. The license tree passed the packager’s content check. We compared the files using `cmp` and checked both archive hashes against the published [SHA256SUMS](../SHA256SUMS).
+
+2026-12-20 在同一台工作站的新目录从相同上游提交复建。独立的 Rust 和 Cargo 目录中预置了五份 Rust 工具链下载文件。Cargo 重新下载依赖，未复用上次编译的 AnTT 或 Rattle 产物。同期工作站还在跑下文的两组检查，第二次自举约 5 小时 23 分。
+
+这次复建启动时用的是较早的脚本。编译器比对通过后，上游许可收集步骤因上文所述的依赖撤回而退出，退出码为 1。随后在同一份未改动的上游源码上单独运行仓库现有的许可收集脚本，通过许可目录校验后重新打包。下表记录与首发文件逐字节比较的结果。跨机器复建仍待验证。
+
+| Compared with release · 与首发对比 | Bytes · 字节 | Result · 结果 |
+| --- | ---: | --- |
+| Stage 4, stage 5 and final `rattle` | 111,869,920 each | Identical · 一致 |
+| `rattle-3237c1496-x86_64-linux.tar.gz` | 46,033,643 | Identical · 一致 |
+| `rattle-3237c1496-x86_64-linux.tar.zst` | 34,289,672 | Identical · 一致 |
+| `SHA256SUMS` | 207 | Identical · 一致 |
+
 ## First run · 首次运行示例
 
 We measured two runs on the same host with separate, empty Bazel caches. Both fetched dependencies and checked proofs locally. A bootstrap and the upstream tests were running at the same time. Differences in network throughput and host load make these timings unsuitable for comparing download methods.

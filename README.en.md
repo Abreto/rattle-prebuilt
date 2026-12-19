@@ -92,7 +92,7 @@ From the root of this repository, with rustup, GCC, GNU tools, network access an
 ./scripts/package.sh ./rebuild/source ./dist
 ```
 
-The first command runs the original upstream bootstrap. The second requires gzip and zstd. On Debian 12 the bootstrap took about 3 h 51 min. Stages 4 and 5 matched byte for byte. The upstream `//tests/programs/cat:cat_test` passed. The extracted compiler has this SHA-256.
+The first command runs the original upstream bootstrap. The second requires gzip and zstd. The first bootstrap on Debian 12 took about 3 h 51 min. Stages 4 and 5 matched byte for byte. A [second bootstrap in a fresh directory on the same machine](docs/build.md#second-bootstrap) reproduced the compiler, both release archives and the checksum file exactly. The license collector ran separately on that rebuild. The extracted compiler has this SHA-256.
 
 ```text
 f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0
