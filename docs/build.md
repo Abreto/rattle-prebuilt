@@ -1,0 +1,65 @@
+# Build record · 构建记录
+
+[English guide](../README.en.md) · [中文说明](../README.md) · [Release](https://github.com/Abreto/rattle-prebuilt/releases/tag/build-3237c1496) · [SHA256SUMS](../SHA256SUMS)
+
+## First bootstrap · 首次自举
+
+The build used a clean checkout of [anthropics/rattle at `3237c1496`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56), its original [bootstrap.sh](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bootstrap.sh) and no prebuilt Rattle compiler. Debian 12, Linux 6.1.0-31-amd64, 24 logical CPUs available, Rust nightly-2026-08-15 (`d453bdd8f`), target `x86_64-unknown-linux-musl`. Bazel 9.3.1 was used for the examples and tests.
+
+从上游源码和 AnTT 启动，未使用预编译的 Rattle。下表按各阶段输出文件的修改时间估算，时间从启动 `bootstrap.sh` 起累计。下载预编译包后可跳过这几小时，程序和库的证明仍在本地检查。
+
+Cumulative times are approximate, measured from the start of `bootstrap.sh` to each output file's timestamp. They include Stage 0 (building AnTT).
+
+| [Stage](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/bootstrap/README.md#stages) | Output · 产物 | Elapsed · 累计用时 |
+| --- | --- | ---: |
+| 1 | First compiler without the prover · 首个编译器，尚无证明器 | 2 h 32 min |
+| 2 | Compiler with the prover · 带证明器的编译器 | 3 h 33 min |
+| 3 | Development build · 开发版 | 3 h 45 min |
+| 4 | First O3 build · 首轮 O3 优化 | 3 h 49 min |
+| 5 | Second O3 build · 再次以 O3 优化 | 3 h 51 min |
+
+Stage 4, Stage 5 and the extracted release executable matched byte for byte. The compiler is 111,869,920 bytes. Its SHA-256 is
+
+```text
+f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  rattle
+```
+
+## Check the downloads · 核对下载
+
+Both release archives and the checksum file were downloaded anonymously and compared with the originals. Both formats installed successfully. [Installer tests](../tests/installer.sh) also checked that a truncated archive, an existing destination and a dangling symlink were rejected.
+
+两个压缩包和校验文件均已从发布页匿名回下载，逐字节核对一致。要同时复核两种格式，把两个压缩包下载到同一目录，回到本仓库根目录执行以下命令。需要 GNU 工具、gzip 和 zstd。
+
+With both archives in one directory, run these commands from the root of this checkout on x86-64 Linux with AVX2, GNU tools, gzip and zstd.
+
+```bash
+downloads=/path/to/downloads
+(cd "$downloads" && sha256sum --check -) < SHA256SUMS
+./tests/installer.sh "$downloads"
+```
+
+## Rebuild · 从源码复现
+
+Use a machine with at least 32 GiB RAM, Git, rustup with its normal Cargo and rustc proxies, GCC, Bash 4.4+, GNU tools, gzip, zstd and network access. The scripts require new output directories. The release used GNU tar 1.34, gzip 1.12 and zstd 1.5.4. Compression tool versions can affect archive bytes.
+
+两个输出目录都应尚不存在。复建脚本会在目标目录里单独安装 Rust 工具链。原始包用 GNU tar 1.34、gzip 1.12 和 zstd 1.5.4 生成。换用其他版本的压缩工具，归档文件的字节可能变化，编译器和压缩包要分开核对。
+
+```bash
+./scripts/reproduce.sh ./rebuild
+./scripts/package.sh ./rebuild/source ./dist
+(cd dist && sha256sum --check -) < SHA256SUMS
+```
+
+The [notice collector](../scripts/notices.sh) reuses the pinned AnTT lockfile for license lookup because `serde_core 1.0.229` was yanked. This step happens after the compiler hash check. The [packager](../scripts/package.sh) checks the license tree, adds the upstream root LICENSE and NOTICE, and normalizes ownership, permissions, order and timestamps.
+
+上游收集许可证时从空锁文件解析依赖，会遇到被撤回的 `serde_core 1.0.229`。这里仅在收集声明时复用 AnTT 的锁文件，保留原版编译器源码。请随编译器保留完整的 `notices/` 目录。
+
+## Scope · 验证范围
+
+Hello and `//tests/programs/cat:cat_test` passed on this host. The upstream `//tests/alignment:standalone_8_mib_test` intermittently returned exit code 2 on Linux 6.1. Repeated launches of the **same** test program yielded both 0 and 2. The cause is unconfirmed.
+
+本机通过了 Hello 和 `cat_test`。上游独立程序的 8 MiB 对齐测试间歇失败，重复启动同一份测试程序也会出现两种结果。当前没有确定根因。
+
+Matching bytes establish agreement between those files. The [upstream threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) still applies. The executable itself is unverified. Use trusted inputs only.
+
+字节一致只能确认文件相同。编译器本身未经形式化验证，建议只用可信输入做实验。上游对机器和内核的假设见[机器模型](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md#the-machine)。
