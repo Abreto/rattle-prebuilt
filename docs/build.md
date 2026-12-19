@@ -60,11 +60,27 @@ With a local archive and the official Bazel 9.3.1 binary already available, a co
 
 提前放好编译器压缩包和 Bazel 9.3.1 后，从空的 Bazel 缓存开始下载依赖并检查证明，59 项操作约用 32 分钟。当时另有源码复建和上游测试在跑。实际耗时会随网络和可用资源变化。
 
+## Kernel comparison
+
+The upstream [`//tests/alignment:standalone_8_mib_test`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/alignment) returned 2 on the build host. It links a stand-alone program with deliberately over-aligned data. We linked that test program once more and launched the **same file** 100 times per environment, passing `8388608` each time. Each row counts process exits for this one program. The guest runs used QEMU 7.2.22 TCG, one virtual CPU, the same initramfs, no network and no disk.
+
+上游测试特意要求 8 MiB 对齐。表中数字是同一个测试程序在三个环境里分别启动 100 次的结果。两台模拟机使用相同的虚拟硬件和初始化文件系统，只换了来宾内核。Hello 和契约示例在三个环境里都输出了预期的 42。来宾中运行的是编译好的程序，完整 Bazel 测试在工作站上进行。
+
+| Environment · 环境 | Kernel · 内核 | Exit 0 · 通过 | Exit 2 · 失败 |
+| --- | --- | ---: | ---: |
+| Debian 12 host | 6.1.0-31-amd64 | 28 | 72 |
+| Debian kernel in QEMU | 6.1.0-31-amd64 | 1 | 99 |
+| Alpine kernel in QEMU | 6.18.60-0-virt | 100 | 0 |
+
+The test program's SHA-256 was `13ce94b07e3bad9a61fb792393991a61c6c055dfb6d64f5e83c995b15c5b136c`. It is a static PIE with a `PT_LOAD` segment requesting `0x800000` alignment. The released compiler's own load segments request `0x1000`. Linux [changed static PIE alignment handling](https://github.com/torvalds/linux/commit/3545deff0ec7a37de7ed9632e262598582b140e9) in the [6.11 cycle](https://github.com/torvalds/linux/commit/72fda6c8e553699f6ba8d3ddc34f0bbe7a5898df). These observations are consistent with that change. Kernel configurations and distribution patches also differ, so the experiment does not isolate a specific commit.
+
+这一现象与 Linux 6.11 合入的静态 PIE 装载对齐改动吻合。内核配置和发行版补丁也存在差异，无法将差异单独归因于某次提交。该结果仅覆盖这个测试程序。
+
 ## Scope · 验证范围
 
-Hello and `//tests/programs/cat:cat_test` passed on this host. The upstream `//tests/alignment:standalone_8_mib_test` intermittently returned exit code 2 on Linux 6.1. Repeated launches of the **same** test program yielded both 0 and 2. The cause is unconfirmed.
+Hello, the three contract experiments and `//tests/programs/cat:cat_test` behaved as expected on the build host. See the [contract walkthrough](hoare.md) and [boundary cases](first-proof.md).
 
-本机通过了 Hello 和 `cat_test`。上游独立程序的 8 MiB 对齐测试间歇失败，重复启动同一份测试程序也会出现两种结果。当前没有确定根因。
+工作站上实测通过了 Hello 和 `cat_test`，三次契约实验和两个边界反例符合预期。
 
 Matching bytes establish agreement between those files. The [upstream threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) still applies. The executable itself is unverified. Use trusted inputs only.
 
