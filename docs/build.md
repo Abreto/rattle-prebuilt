@@ -70,6 +70,27 @@ Both cold runs completed 59 actions. The two builds of Hello matched byte for by
 
 两次冷启动均完成 59 项操作。分别比较两套环境生成的 Hello 和原版契约示例，两个程序各自逐字节一致。复用第二套缓存，三次契约实验共用 79 秒，含一次预期的证明失败。
 
+## Upstream tests
+
+We ran the first [upstream test command](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#testing) with the published compiler on Debian 12, Linux 6.1.0-31-amd64. Dependencies were fetched beforehand. The run used ten Bazel jobs in a network-isolated environment, with a separate compiler bootstrap running on the same host.
+
+在 Debian 12、Linux 6.1.0-31-amd64 上，用发布的编译器按上游说明跑第一组检查，包含测试以及逻辑、库和示例的证明。预取依赖后断网运行，Bazel 并发数为 10。同期同一台工作站还在从源码重新自举。
+
+```bash
+bazel test --define checked=off //...
+```
+
+| Test results · 测试结果 | Count · 数量 |
+| --- | ---: |
+| Passed in this run · 本次执行通过 | 4,090 |
+| Passed from the earlier local smoke test · 复用本地 `cat_test` 结果 | 1 |
+| Failed · 失败 | 1 |
+| Total · 总计 | 4,092 |
+
+Bazel reported 4,091 passes, one failure and exit code 3 in 12,831 seconds. The only failure was [`//tests/alignment:standalone_8_mib_test`](#kernel-comparison) with process exit code 2. The separate compiler proof checks are outside this count.
+
+Bazel 共报告 4,091 项通过、1 项失败，退出码 3，约 3 小时 34 分。唯一失败的是下方对照过的 8 MiB 对齐测试，测试程序退出码为 2。单独运行的编译器证明检查不计入这 4,092 项。
+
 ## Kernel comparison
 
 The upstream [`//tests/alignment:standalone_8_mib_test`](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/alignment) returned 2 on the build host. It links a stand-alone program with deliberately over-aligned data. We linked that test program once more and launched the **same file** 100 times per environment, passing `8388608` each time. Each row counts process exits for this one program. The guest runs used QEMU 7.2.22 TCG, one virtual CPU, the same initramfs, no network and no disk.
